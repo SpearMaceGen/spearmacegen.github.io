@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="SpearMaceGen — classic generator mining and spear-and-mace PvP on Minehut.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <title>SpearMaceGen | Minehut Gen PvP</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #161619;
+      --surface-3: #1d1d21;
+      --line: rgba(255, 255, 255, .08);
+      --text: #f5f5f6;
+      --muted: #a0a0a8;
+      --accent: #ff0000;
+      --accent-dark: #b00000;
+      --green: #62c68b;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 78% -8%, rgba(255,0,0,.09), transparent 31rem),
+        radial-gradient(ellipse at 7% 42%, rgba(255,255,255,.025), transparent 34rem),
+        linear-gradient(180deg, #0b0b0e 0%, #08080a 58%, #0b0b0e 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at 50% 12%, #000 0%, transparent 78%);
+      pointer-events: none;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .top {
+      height: 72px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 9, 11, .88);
+      backdrop-filter: blur(18px);
+    }
+    .top-in {
+      max-width: 1380px;
+      height: 100%;
+      margin: auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -.5px;
+      white-space: nowrap;
+    }
+    .brand .word-spear, .brand .word-gen { color: #bdbdbd; }
+    .brand .word-mace { color: #ff0000; }
+
+    nav { display: flex; align-items: center; gap: 3px; flex: 1; }
+    nav button, .footer-links button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+    }
+    nav button {
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      transition: .18s ease;
+    }
+    nav button:hover, nav button.active {
+      color: white;
+      background: rgba(255,255,255,.06);
+    }
+    nav button.active { box-shadow: inset 0 -2px var(--accent); }
+
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .icon-button, .pill {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .icon-button {
+      width: 38px;
+      display: grid;
+      place-items: center;
+    }
+    .icon-button:hover, .pill:hover { border-color: rgba(255,255,255,.18); }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 11px;
+      color: #d9d9df;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(98,198,139,.65);
+    }
+    .profile-login {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px 4px 5px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: #dedee2;
+      font-size: 10px;
+      font-weight: 850;
+    }
+    .profile-login:hover { border-color: rgba(255,0,0,.38); }
+    .profile-login img {
+      width: 28px;
+      height: 28px;
+      display: none;
+      border-radius: 5px;
+      image-rendering: pixelated;
+    }
+    .profile-login.logged-in img { display: block; }
+    .profile-name {
+      max-width: 92px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .username-backdrop[hidden] { display: none; }
+    .username-backdrop {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0,0,0,.76);
+      backdrop-filter: blur(7px);
+      animation: fade-in .16s ease both;
+    }
+    .username-dialog {
+      width: min(100%, 432px);
+      position: relative;
+      padding: 20px 17px 18px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 9px;
+      background: #111114;
+      box-shadow: 0 30px 90px rgba(0,0,0,.66);
+      animation: dialog-in .2s ease both;
+    }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+    .username-close {
+      position: absolute;
+      top: 11px;
+      right: 13px;
+      border: 0;
+      background: transparent;
+      color: #8d8d96;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .username-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding-right: 22px;
+      margin-bottom: 20px;
+    }
+    .username-head {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      border-radius: 8px;
+      background: #030504;
+      image-rendering: pixelated;
+      object-fit: cover;
+    }
+    .username-heading h2 {
+      margin: 0 0 4px;
+      color: #f5f5f6;
+      font-size: 20px;
+      line-height: 1.15;
+      letter-spacing: -.5px;
+    }
+    .username-heading p {
+      margin: 0;
+      color: #a0a0a8;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .username-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #a0a0a8;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .8px;
+    }
+    .username-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 12px;
+      border: 1px solid rgba(255,0,0,.82);
+      border-radius: 8px;
+      outline: none;
+      background: #09090b;
+      color: #f5f5f6;
+      font-size: 14px;
+    }
+    .username-input:focus { box-shadow: 0 0 0 3px rgba(255,0,0,.14); }
+    .username-hint {
+      min-height: 38px;
+      margin: 13px 0 18px;
+      color: #a0a0a8;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .username-error { color: #ff7373; }
+    .username-continue {
+      width: 100%;
+      height: 50px;
+      border: 1px solid #ff7373;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #ff4657, #e00019);
+      box-shadow: 0 4px 0 #8e0010;
+      color: white;
+      font-size: 14px;
+      font-weight: 900;
+      transition: transform .14s ease, filter .14s ease;
+    }
+    .username-continue:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .username-continue:active { transform: translateY(2px); box-shadow: 0 2px 0 #8e0010; }
+    .username-remove {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      border: 0;
+      background: transparent;
+      color: #96a79e;
+      font-size: 11px;
+    }
+    .username-remove.visible { display: block; }
+    .mobile-menu { display: none; }
+
+    .ticker {
+      height: 34px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background: #0d0d10;
+      color: #85858d;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      min-width: max-content;
+      display: flex;
+      gap: 44px;
+      padding-left: 100%;
+      animation: ticker 38s linear infinite;
+    }
+    .ticker-track b { color: #d9d9dd; }
+    .ticker-track i { color: var(--accent); font-style: normal; }
+    @keyframes ticker { to { transform: translateX(-100%); } }
+
+    .shell {
+      max-width: 1380px;
+      margin: auto;
+      padding: 24px 24px 70px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .sidebar { position: sticky; top: 130px; display: grid; gap: 12px; }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 60%), var(--surface);
+      padding: 16px;
+    }
+    .panel-title {
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .status-line {
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .status-line .status-dot { display: inline-block; margin-right: 6px; }
+    .ip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0d0d10;
+    }
+    .ip-row small {
+      display: block;
+      margin-bottom: 4px;
+      color: #777780;
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .8px;
+    }
+    .ip-row strong { font-size: 10px; }
+    .copy {
+      padding: 7px 9px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 7px;
+      background: var(--surface-3);
+      color: #dfe0e4;
+      font-size: 9px;
+      font-weight: 900;
+    }
+    .copy:hover { border-color: rgba(255,0,0,.55); }
+
+    .side-nav { display: grid; gap: 3px; }
+    .side-nav button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border: 0;
+      border-left: 2px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #aaaab2;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .side-nav button:hover, .side-nav button.active {
+      border-left-color: var(--accent);
+      background: rgba(255,255,255,.055);
+      color: white;
+    }
+    .side-icon { width: 19px; text-align: center; color: #babac2; }
+    .side-label {
+      margin: 9px 10px 4px;
+      color: #66666f;
+      font-size: 8px;
+      font-weight: 950;
+      letter-spacing: 1.3px;
+    }
+    main { min-width: 0; }
+    .page { display: none; animation: page-in .28s ease; }
+    .page.active { display: block; }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .hero {
+      min-height: 460px;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 82% 55%, rgba(255,0,0,.14), transparent 17rem),
+        linear-gradient(120deg, #17171a 0%, #101012 58%, #0d0d10 100%);
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(110deg, transparent 10%, #000 70%, transparent);
+      pointer-events: none;
+    }
+    .hero-copy { position: relative; z-index: 2; padding: 38px 0 38px 38px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,0,0,.28);
+      border-radius: 999px;
+      background: rgba(255,0,0,.08);
+      color: var(--accent);
+      font-size: 9px;
+      font-weight: 950;
+      letter-spacing: 1.1px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 9px var(--accent);
+    }
+    h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(44px, 5vw, 68px);
+      line-height: .96;
+      letter-spacing: -4px;
+      font-weight: 950;
+    }
+    h1 span { color: var(--accent); }
+    .hero-copy > p {
+      max-width: 480px;
+      margin: 0;
+      color: #b1b1b8;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+    .buttons { display: flex; gap: 9px; margin-top: 24px; }
+    .primary, .secondary {
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 900;
+      transition: .18s ease;
+    }
+    .primary {
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, #ff0000, #b00000);
+      color: white;
+      box-shadow: 0 10px 24px rgba(181,26,48,.22);
+    }
+    .secondary {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color: white;
+    }
+    .primary:hover { transform: translateY(-2px); filter: brightness(1.07); }
+    .secondary:hover { transform: translateY(-2px); background: rgba(255,255,255,.08); }
+
+    .hero-art {
+      position: relative;
+      z-index: 2;
+      min-height: 460px;
+      display: grid;
+      place-items: center;
+    }
+    .hero-art img {
+      width: min(420px, 92%);
+      max-height: 420px;
+      position: relative;
+      z-index: 2;
+      border-radius: 14px;
+      object-fit: contain;
+      filter: drop-shadow(0 28px 38px rgba(0,0,0,.62));
+    }
+    .hero-chips {
+      position: absolute;
+      z-index: 4;
+      left: 38px;
+      bottom: 24px;
+      display: flex;
+      gap: 7px;
+    }
+    .hero-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(8,8,10,.78);
+      color: #aaaab2;
+      font-size: 9px;
+      font-weight: 850;
+      backdrop-filter: blur(8px);
+    }
+    .hero-chip b { color: #ededf0; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin: 28px 0 13px;
+    }
+    .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -.5px; }
+    .section-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .text-link {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .cards, .quick-grid, .content-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+    }
+    .feature, .quick-card, .content-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(255,255,255,.025), transparent), var(--surface);
+    }
+    .feature {
+      min-height: 150px;
+      padding: 17px;
+      transition: .2s ease;
+    }
+    .feature:hover { transform: translateY(-3px); border-color: rgba(255,0,0,.32); }
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255,0,0,.28);
+      border-radius: 10px;
+      background: rgba(255,0,0,.08);
+      color: var(--accent);
+    }
+    .feature h3 { margin: 0 0 7px; font-size: 12px; }
+    .feature p, .content-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+    .quick-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px;
+      color: white;
+      text-align: left;
+    }
+    .quick-card:hover { border-color: rgba(255,0,0,.32); transform: translateY(-2px); }
+    .quick-card i {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      flex: 0 0 38px;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--surface-3);
+      font-style: normal;
+    }
+    .quick-card b { display: block; font-size: 11px; }
+    .quick-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+
+    .page-head {
+      margin-bottom: 16px;
+      padding: 30px 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .kicker { color: var(--accent); font-size: 9px; font-weight: 950; letter-spacing: 1.5px; }
+    .page-head h2 { margin: 8px 0 7px; font-size: clamp(32px, 4vw, 48px); line-height: 1; letter-spacing: -2px; }
+    .page-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .content-grid { grid-template-columns: repeat(2, 1fr); }
+    .content-card { padding: 19px; }
+    .content-card small { color: var(--accent); font-size: 9px; font-weight: 950; letter-spacing: 1px; }
+    .content-card h3 { margin: 9px 0 7px; font-size: 14px; }
+    .rules-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .rules-panel {
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255,255,255,.025), transparent), var(--surface);
+    }
+    .rules-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .rules-panel-head h3 { margin: 0; font-size: 15px; }
+    .rules-panel-head span { color: var(--muted); font-size: 8px; font-weight: 900; letter-spacing: .8px; white-space: nowrap; }
+    .rules-list { margin: 0; padding: 0; list-style: none; }
+    .rules-list li { display: grid; grid-template-columns: 25px minmax(0, 1fr); gap: 8px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.055); }
+    .rules-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+    .rule-number { padding-top: 1px; color: var(--accent); font-size: 9px; font-weight: 950; font-variant-numeric: tabular-nums; }
+    .rules-list p { margin: 0; color: #c3c3ca; font-size: 10px; line-height: 1.65; }
+    .team-intro {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 14px;
+      padding: 27px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 85% 50%, rgba(255,0,0,.12), transparent 13rem),
+        linear-gradient(120deg, #151517, #101012);
+    }
+    .team-intro h3 { margin: 7px 0; font-size: 22px; letter-spacing: -.7px; }
+    .team-intro p { max-width: 550px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .team-mark {
+      width: 100%;
+      display: block;
+      border-radius: 9px;
+      filter: drop-shadow(0 12px 20px rgba(0,0,0,.4));
+    }
+    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .team-card {
+      --team-color: var(--accent);
+      min-height: 174px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(255,255,255,.025), transparent), var(--surface);
+    }
+    .team-card.co-owner-card { --team-color: #ff7700; }
+    .team-avatar {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--team-color) 45%, transparent);
+      border-radius: 10px;
+      background: #0a0a0c;
+      color: var(--team-color);
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .team-avatar img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+    .team-card small { color: var(--team-color); font-size: 8px; font-weight: 950; letter-spacing: 1.2px; }
+    .team-card h3 { margin: 6px 0 5px; font-size: 14px; }
+    .team-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .team-discord { display: inline-block; margin-top: 9px; color: var(--team-color); font-size: 10px; font-weight: 800; }
+    .team-discord:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .faq { display: grid; gap: 9px; }
+    details {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+    summary { list-style: none; cursor: pointer; font-size: 11px; font-weight: 850; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--accent); font-size: 17px; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .note {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(255,0,0,.22);
+      border-radius: 10px;
+      background: rgba(255,0,0,.05);
+      color: #c1c1c7;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+    .center-panel {
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 40px 25px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: radial-gradient(ellipse at 50% 0, rgba(255,0,0,.10), transparent 60%), var(--surface);
+      text-align: center;
+    }
+    .center-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      border: 1px solid rgba(255,0,0,.28);
+      border-radius: 16px;
+      background: rgba(255,0,0,.08);
+      font-size: 24px;
+    }
+    .center-panel h3 { margin: 0 0 8px; font-size: 23px; }
+    .center-panel p { max-width: 460px; margin: 0 auto 19px; color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .discord-card {
+      max-width: 860px;
+      position: relative;
+      overflow: hidden;
+      margin: 20px auto;
+      padding: 23px;
+      border: 1px solid rgba(255,0,0,.22);
+      border-radius: 17px;
+      background:
+        radial-gradient(circle at 88% 22%, rgba(255,0,0,.10), transparent 13rem),
+        linear-gradient(145deg, #151518, #0d0d10 76%);
+      box-shadow: 0 22px 65px rgba(0,0,0,.26);
+    }
+    .discord-card::after {
+      content: "";
+      width: 230px;
+      height: 230px;
+      position: absolute;
+      top: 72px;
+      right: -40px;
+      border: 1px solid rgba(255,0,0,.07);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgba(255,0,0,.018), 0 0 0 56px rgba(255,0,0,.012);
+      pointer-events: none;
+    }
+    .discord-card-head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .discord-card-head strong { font-size: 10px; letter-spacing: 1.2px; }
+    .discord-live-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; background: rgba(0,0,0,.25); color: var(--muted); font-size: 8px; font-weight: 900; letter-spacing: .8px; }
+    .discord-live-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #777780; }
+    .discord-live-pill.live::before { background: var(--green); box-shadow: 0 0 8px rgba(98,198,139,.55); }
+    .discord-live-pill.error { color: #ff7777; }
+    .discord-live-pill.error::before { background: var(--accent); }
+    .discord-member-kicker { position: relative; z-index: 1; margin-top: 33px; color: var(--accent); font-size: 8px; font-weight: 950; letter-spacing: 1.5px; }
+    .discord-member-total { position: relative; z-index: 1; margin: 1px 0 7px; font-size: clamp(56px, 11vw, 94px); line-height: .98; font-weight: 950; letter-spacing: -5px; }
+    .discord-card-description { position: relative; z-index: 1; max-width: 430px; margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .discord-stats-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+    .discord-stat { min-height: 92px; padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: rgba(7,7,9,.48); }
+    .discord-stat-label { color: #92929b; font-size: 8px; font-weight: 900; letter-spacing: 1px; }
+    .discord-stat-value { margin-top: 10px; font-size: 25px; line-height: 1; font-weight: 900; letter-spacing: -.8px; }
+    .discord-join {
+      width: 100%;
+      min-height: 68px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border: 1px solid #ff5555;
+      border-radius: 10px;
+      background: linear-gradient(110deg, #ff0000, #bd0000);
+      color: white;
+      text-align: left;
+      box-shadow: 0 9px 22px rgba(255,0,0,.16);
+    }
+    .discord-join:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .discord-join b, .discord-join small { display: block; }
+    .discord-join b { font-size: 11px; letter-spacing: .6px; }
+    .discord-join small { margin-top: 4px; color: rgba(255,255,255,.82); font-size: 9px; }
+    .discord-join > span { font-size: 19px; }
+    .discord-card-note { position: relative; z-index: 1; margin: 11px 0 0; color: #777780; font-size: 8px; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 20px 24px;
+      color: #777780;
+      font-size: 9px;
+    }
+    .footer-in {
+      max-width: 1332px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-links { display: flex; gap: 14px; }
+    .footer-links button { font-size: 9px; }
+    .footer-links button:hover { color: white; }
+
+    .toast {
+      position: fixed;
+      z-index: 200;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 15px);
+      opacity: 0;
+      padding: 11px 15px;
+      border-radius: 9px;
+      background: #f4f4f5;
+      color: #111114;
+      font-size: 10px;
+      font-weight: 900;
+      transition: .2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 1050px) {
+      .shell { grid-template-columns: 220px minmax(0,1fr); }
+      .hero-copy { padding-left: 28px; }
+      .hero-chips { left: 28px; }
+      .pill { display: none; }
+    }
+    @media (max-width: 780px) {
+      .top { height: 62px; }
+      .top-in { padding: 0 12px; gap: 8px; }
+      .brand { font-size: 15px; }
+      nav {
+        display: none;
+        position: absolute;
+        top: 62px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+        background: #101012;
+      }
+      nav.open { display: flex; }
+      nav button { text-align: left; }
+      .actions { margin-left: auto; }
+      .icon-button { width: 36px; height: 36px; }
+      .mobile-menu { width: 36px; height: 36px; display: grid; place-items: center; }
+      .ticker { height: 30px; }
+      .shell { display: block; padding: 12px 12px 45px; }
+      .sidebar { position: static; margin-bottom: 12px; }
+      .sidebar .side-panel { display: none; }
+      .sidebar .panel { padding: 11px 12px; }
+      .panel-title { margin-bottom: 7px; }
+      .ip-row { display: none; }
+      .hero {
+        min-height: 560px;
+        grid-template-columns: 1fr;
+        align-content: start;
+      }
+      .hero-copy {
+        padding: 70px 20px 20px;
+        text-align: center;
+      }
+      .hero-copy > p { margin: auto; }
+      h1 { font-size: 44px; letter-spacing: -2.5px; }
+      .buttons { justify-content: center; }
+      .hero-art {
+        min-height: 330px;
+        grid-row: 1;
+      }
+      .hero-chips {
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        width: calc(100% - 24px);
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .hero-chip:nth-child(2) { display: none; }
+      .cards, .quick-grid, .content-grid, .rules-columns { grid-template-columns: 1fr; }
+      .team-intro { grid-template-columns: 1fr; padding: 21px; }
+      .team-mark { max-width: 190px; }
+      .team-grid { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .section-head { margin-top: 22px; }
+      .discord-card { padding: 18px 15px; }
+      .discord-card::after { width: 170px; height: 170px; top: 82px; right: -65px; }
+      .discord-member-kicker { margin-top: 27px; }
+      .footer-in { flex-direction: column; gap: 12px; text-align: center; }
+      .footer-links { justify-content: center; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="#home" onclick="page('home')" aria-label="SpearMaceGen home">
+        <span class="word-spear">Spear</span><span class="word-mace">Mace</span><span class="word-gen">Gen</span>
+      </a>
+      <nav id="nav" aria-label="Primary navigation">
+        <button class="active" data-page="home" onclick="page('home')">Home</button>
+        <button data-page="about" onclick="page('about')">About</button>
+        <button data-page="faq" onclick="page('faq')">FAQ</button>
+        <button data-page="rules" onclick="page('rules')">Rules</button>
+        <button data-page="team" onclick="page('team')">Team</button>
+        <button data-page="store" onclick="page('store')">Store</button>
+      </nav>
+      <div class="actions">
+        <button class="pill" onclick="copyIP()"><span class="status-dot"></span> spearmacegen.minehut.gg</button>
+        <button class="icon-button" id="soundToggle" type="button" aria-label="Mute website sounds" title="Mute sounds">🔊</button>
+        <button class="profile-login" id="profileLogin" type="button" onclick="openUsernameDialog()">
+          <img id="profileHead" alt="" src="https://mc-heads.net/avatar/MHF_Steve/64">
+          <span class="profile-name" id="profileName">Log in with username</span>
+        </button>
+      </div>
+      <button class="icon-button mobile-menu" onclick="toggleMobileNav()" aria-label="Open navigation">☰</button>
+    </div>
+  </header>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>✦ <b>SPEARMACEGEN</b> <i>—</i> CLASSIC GEN MINING</span>
+      <span>⚔ <b>SPEAR + MACE PVP</b> <i>—</i> MAKE YOUR MARK</span>
+      <span>⛏ <b>MINE. GEAR UP. FIGHT.</b> <i>—</i> JOIN ON MINEHUT</span>
+      <span>◈ <b>COMMUNITY & UPDATES</b> <i>—</i> JOIN THE DISCORD</span>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="panel-title">Play SpearMaceGen</div>
+        <div class="status-line"><span class="status-dot"></span>Available on Minehut</div>
+        <div class="ip-row">
+          <div><small>JAVA SERVER ADDRESS</small><strong>spearmacegen.minehut.gg</strong></div>
+          <button class="copy" onclick="copyIP()">Copy</button>
+        </div>
+        <div class="ip-row">
+          <div><small>MINEHUT COMMAND</small><strong>/join spearmacegen</strong></div>
+          <button class="copy" onclick="copyLobby()">Copy</button>
+        </div>
+      </div>
+      <div class="panel side-panel">
+        <div class="side-nav">
+          <button class="active" data-page="home" onclick="page('home')"><span class="side-icon">⌂</span>Home</button>
+          <button data-page="about" onclick="page('about')"><span class="side-icon">⚔</span>About the server</button>
+          <button data-page="faq" onclick="page('faq')"><span class="side-icon">?</span>FAQ</button>
+          <button data-page="rules" onclick="page('rules')"><span class="side-icon">▤</span>Rules</button>
+          <div class="side-label">COMMUNITY</div>
+          <button data-page="team" onclick="page('team')"><span class="side-icon">◈</span>Ownership team</button>
+          <button data-page="discord" onclick="page('discord')"><span class="side-icon">◈</span>Discord</button>
+          <button data-page="store" onclick="page('store')"><span class="side-icon">◇</span>Store</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <section class="page active" id="home">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">MINEHUT GEN PVP SERVER</div>
+            <h1>THE GRIND.<br>THE <span>FIGHT.</span></h1>
+            <p>Mine generators, build your gear, and step into PvP built around spears and maces.</p>
+            <div class="buttons">
+              <button class="primary" onclick="copyIP()">▶ &nbsp; JOIN THE SERVER</button>
+              <button class="secondary" onclick="page('discord')">JOIN DISCORD ↗</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-label="Spear and mace combat">
+            <img src="assets/logo.png" alt="SpearMaceGen official logo">
+          </div>
+          <div class="hero-chips">
+            <div class="hero-chip"><span class="status-dot"></span><b>HOSTED ON MINEHUT</b></div>
+            <div class="hero-chip">⛏ <b>CLASSIC GEN</b></div>
+            <div class="hero-chip">⚔ <b>SPEAR + MACE PVP</b></div>
+          </div>
+        </div>
+
+        <div class="section-head"><div><h2>Built around the grind</h2><p>Simple to understand. Plenty to master.</p></div></div>
+        <div class="cards">
+          <article class="feature"><div class="feature-icon">⛏</div><h3>Original Gen Style</h3><p>Mine generators, collect resources, and turn your progress into stronger gear.</p></article>
+          <article class="feature"><div class="feature-icon">⚔</div><h3>SpearMace Combat</h3><p>Learn the timing, master the weapons, and make every fight count.</p></article>
+          <article class="feature"><div class="feature-icon">◆</div><h3>Build Your Name</h3><p>Keep grinding, improve your setup, and build your reputation on the server.</p></article>
+        </div>
+
+        <div class="section-head"><div><h2>Explore the server</h2><p>Everything you need before jumping in.</p></div><button class="text-link" onclick="page('about')">LEARN MORE ↗</button></div>
+        <div class="quick-grid">
+          <button class="quick-card" onclick="page('about')"><i>⚔</i><span><b>About</b><small>What we're about</small></span></button>
+          <button class="quick-card" onclick="page('faq')"><i>?</i><span><b>FAQ</b><small>Quick answers</small></span></button>
+          <button class="quick-card" onclick="page('rules')"><i>▤</i><span><b>Rules</b><small>Play fair</small></span></button>
+        </div>
+      </section>
+
+      <section class="page" id="about">
+        <div class="page-head"><div class="kicker">THE SERVER</div><h2>ABOUT SPEARMACEGEN</h2><p>Classic generator mining paired with combat built around spears and maces.</p></div>
+        <div class="content-grid">
+          <article class="content-card"><small>01 / THE GRIND</small><h3>Original Gen Style</h3><p>Mine your generators to collect blocks and resources, then turn your progress into better gear.</p></article>
+          <article class="content-card"><small>02 / THE COMBAT</small><h3>Spear + Mace PvP</h3><p>Master spear reach and mace impact in a PvP experience that rewards timing and positioning.</p></article>
+          <article class="content-card"><small>03 / YOUR JOURNEY</small><h3>Build Your Progress</h3><p>Start with the basics, keep mining, and improve your setup as you play.</p></article>
+          <article class="content-card"><small>04 / COMMUNITY</small><h3>Play Together</h3><p>Join Discord for announcements, updates, support, and conversations with other players.</p></article>
+        </div>
+      </section>
+
+      <section class="page" id="faq">
+        <div class="page-head"><div class="kicker">HELP CENTER</div><h2>FREQUENTLY ASKED</h2><p>Quick answers to help you get started.</p></div>
+        <div class="faq">
+          <details open><summary>What is SpearMaceGen?</summary><p>A Gen-style Minecraft server focused on generator mining, progression, and spear-and-mace PvP.</p></details>
+          <details><summary>How do I join?</summary><p>Use <b>spearmacegen.minehut.gg</b> as the Java server address, or join the Minehut lobby and enter <b>/join spearmacegen</b>.</p></details>
+          <details><summary>How does Gen gameplay work?</summary><p>Mine generators to collect resources, then use your progress to build gear and prepare for PvP.</p></details>
+          <details><summary>What is the main PvP style?</summary><p>Spear and mace combat is the main PvP focus of the server.</p></details>
+          <details><summary>Where can I find updates?</summary><p>Join the official Discord for announcements and community updates.</p></details>
+          <details><summary>Where is the store?</summary><p>The store page will link to official store items when they are ready.</p></details>
+        </div>
+      </section>
+
+      <section class="page" id="rules">
+        <div class="page-head"><div class="kicker">PLAY FAIR</div><h2>SERVER RULES</h2><p>Guidelines for the SpearMaceGen server and Discord community.</p></div>
+        <div class="rules-columns">
+          <section class="rules-panel" aria-labelledby="ingameRulesTitle">
+            <div class="rules-panel-head"><h3 id="ingameRulesTitle">In-Game Rules</h3><span>13 RULES</span></div>
+            <ol class="rules-list">
+              <li><span class="rule-number">01.</span><p>Treat other players fairly. Harassment, hate speech, threats, and targeted abuse are not allowed.</p></li>
+              <li><span class="rule-number">02.</span><p>No hacked clients, cheats, macros, autoclickers, or tools that provide an unfair advantage.</p></li>
+              <li><span class="rule-number">03.</span><p>Do not exploit bugs or duplicate items; report unexpected bugs to staff.</p></li>
+              <li><span class="rule-number">04.</span><p>Do not use alternate accounts to evade a ban, mute, or other restriction.</p></li>
+              <li><span class="rule-number">05.</span><p>Do not spam chat, advertise, scam, or impersonate other players or staff.</p></li>
+              <li><span class="rule-number">06.</span><p>Do not attempt to crash, lag, or disrupt the server.</p></li>
+              <li><span class="rule-number">07.</span><p>Respect protected areas and other players' builds and items.</p></li>
+              <li><span class="rule-number">08.</span><p>Do not share private information or links intended to compromise accounts.</p></li>
+              <li><span class="rule-number">09.</span><p>Keep usernames and chat appropriate for a mixed-age community.</p></li>
+              <li><span class="rule-number">10.</span><p>Follow staff instructions and use the appeal/support process for disputes.</p></li>
+              <li><span class="rule-number">11.</span><p>Do not abuse server mechanics or intentionally interfere with moderation.</p></li>
+              <li><span class="rule-number">12.</span><p>Rules apply to chat, signs, books, names, skins, and all other in-game content.</p></li>
+              <li><span class="rule-number">13.</span><p>Staff may take action against behavior that harms the community or server.</p></li>
+            </ol>
+          </section>
+          <section class="rules-panel" aria-labelledby="discordRulesTitle">
+            <div class="rules-panel-head"><h3 id="discordRulesTitle">Discord Community Rules</h3><span>14 RULES</span></div>
+            <ol class="rules-list">
+              <li><span class="rule-number">01.</span><p>Be respectful. Harassment, hate speech, threats, and targeted abuse are not allowed.</p></li>
+              <li><span class="rule-number">02.</span><p>Keep messages, names, avatars, and status text appropriate for the community.</p></li>
+              <li><span class="rule-number">03.</span><p>Do not spam, flood channels, abuse mentions, or disrupt conversations.</p></li>
+              <li><span class="rule-number">04.</span><p>Use channels for their intended topics and follow staff directions.</p></li>
+              <li><span class="rule-number">05.</span><p>Do not advertise or post invite links without staff approval.</p></li>
+              <li><span class="rule-number">06.</span><p>Do not share personal information, private messages, or account details.</p></li>
+              <li><span class="rule-number">07.</span><p>Do not post scams, malicious links, malware, or attempts to steal accounts.</p></li>
+              <li><span class="rule-number">08.</span><p>Keep disagreements civil; do not encourage dogpiling or retaliation.</p></li>
+              <li><span class="rule-number">09.</span><p>Use support tickets for private account or moderation issues.</p></li>
+              <li><span class="rule-number">10.</span><p>Do not evade moderation actions with alternate accounts.</p></li>
+              <li><span class="rule-number">11.</span><p>Do not impersonate players, staff, creators, or SpearMaceGen.</p></li>
+              <li><span class="rule-number">12.</span><p>Report rule violations to staff instead of escalating them publicly.</p></li>
+              <li><span class="rule-number">13.</span><p>Content that is illegal or unsafe is not permitted.</p></li>
+              <li><span class="rule-number">14.</span><p>Staff may remove content and issue moderation actions when necessary.</p></li>
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="team">
+        <div class="page-head"><div class="kicker">THE PEOPLE BEHIND THE SERVER</div><h2>OWNERSHIP TEAM</h2><p>The team responsible for building and looking after the SpearMaceGen community.</p></div>
+        <div class="team-intro">
+          <div>
+            <div class="kicker">SPEARMACEGEN · LEADERSHIP</div>
+            <h3>Built for the long game.</h3>
+            <p>From the generator grind to the arena, ownership shapes the server experience and keeps the community moving forward.</p>
+          </div>
+          <img class="team-mark" src="assets/logo.png" alt="SpearMaceGen logo">
+        </div>
+        <div class="team-grid">
+          <article class="team-card owner-card">
+            <div class="team-avatar"><img id="ownerAvatar" alt="Skitxoe Minecraft head" src="https://mc-heads.net/avatar/Skitxoe/64"></div>
+            <div><small>FOUNDER / OWNER</small><h3>Skitxoe</h3><p>Server direction, gameplay, and community.</p><a class="team-discord" href="https://discord.com/users/1534596165629251676" target="_blank" rel="noopener noreferrer">Discord profile ↗</a></div>
+          </article>
+          <article class="team-card co-owner-card">
+            <div class="team-avatar"><img id="coOwnerAvatar" alt="CrimsonHaloFox Minecraft head" src="https://mc-heads.net/avatar/CrimsonHaloFox/64"></div>
+            <div><small>CO-OWNER</small><h3>CrimsonHaloFox</h3><p>Helping lead the server and its community.</p><a class="team-discord" href="https://discord.com/users/1487578278070976556" target="_blank" rel="noopener noreferrer">Discord profile ↗</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="discord">
+        <div class="page-head"><div class="kicker">STAY CONNECTED</div><h2>JOIN THE COMMUNITY</h2><p>Keep up with server updates and connect with other players.</p></div>
+        <section class="discord-card" aria-label="Live Discord community statistics">
+          <div class="discord-card-head">
+            <strong>DISCORD COMMUNITY</strong>
+            <span class="discord-live-pill" id="discordStatsStatus" role="status">Connecting</span>
+          </div>
+          <div class="discord-member-kicker">MEMBERS AND GROWING</div>
+          <div class="discord-member-total" id="discordMemberCount">—</div>
+          <p class="discord-card-description">A community built around the SpearMaceGen grind, competitive fights, and the players behind them.</p>
+          <div class="discord-stats-grid">
+            <div class="discord-stat"><div class="discord-stat-label">ONLINE NOW</div><div class="discord-stat-value" id="discordOnlineCount">—</div></div>
+            <div class="discord-stat"><div class="discord-stat-label">SERVER BOOSTS</div><div class="discord-stat-value" id="discordBoostCount">—</div></div>
+          </div>
+          <button class="discord-join" type="button" onclick="openDiscord()"><span><b>JOIN THE COMMUNITY</b><small>Chat, get updates, and start your story.</small></span><span>↗</span></button>
+          <p class="discord-card-note">Approximate live counts provided by Discord · Invite: cmbWqqvz7h</p>
+        </section>
+      </section>
+
+      <section class="page" id="store">
+        <div class="page-head"><div class="kicker">OFFICIAL STORE</div><h2>SERVER STORE</h2><p>Official ranks, perks, and store items will appear here.</p></div>
+        <div class="center-panel"><div class="center-icon">◇</div><h3>STORE COMING SOON</h3><p>The official SpearMaceGen store will be linked here when it is ready.</p><button class="secondary" onclick="openDiscord()">GET STORE UPDATES ↗</button></div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="footer-in">
+      <span>© <span id="year"></span> SPEARMACEGEN · NOT AN OFFICIAL MINECRAFT PRODUCT</span>
+      <div class="footer-links"><button onclick="page('about')">About</button><button onclick="page('faq')">FAQ</button><button onclick="page('rules')">Rules</button><button onclick="page('team')">Team</button><button onclick="page('discord')">Discord</button></div>
+    </div>
+  </footer>
+
+  <div class="username-backdrop" id="usernameDialog" hidden onclick="if(event.target===this)closeUsernameDialog()">
+    <section class="username-dialog" role="dialog" aria-modal="true" aria-labelledby="usernameTitle" aria-describedby="usernameSubtitle">
+      <button class="username-close" type="button" aria-label="Close username dialog" onclick="closeUsernameDialog()">×</button>
+      <div class="username-heading">
+        <img class="username-head" id="usernameDialogHead" alt="Minecraft player head" src="https://mc-heads.net/avatar/MHF_Steve/64">
+        <div>
+          <h2 id="usernameTitle">Who's it for?</h2>
+          <p id="usernameSubtitle">Type the Minecraft username you want to use.</p>
+        </div>
+      </div>
+      <label class="username-label" for="usernameInput">USERNAME</label>
+      <input class="username-input" id="usernameInput" maxlength="17" autocomplete="off" placeholder="Minecraft username">
+      <p class="username-hint" id="usernameHint">Bedrock players keep the dot at the start of the name.</p>
+      <button class="username-continue" type="button" onclick="saveProfile()">Continue</button>
+      <button class="username-remove" id="usernameRemove" type="button" onclick="removeProfile()">Remove saved username</button>
+    </section>
+  </div>
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const CONFIG = {
+      javaIP: "spearmacegen.minehut.gg",
+      minehutCommand: "/join spearmacegen",
+      discordInviteCode: "cmbWqqvz7h",
+      discordURL: "https://discord.gg/cmbWqqvz7h"
+    };
+
+    let soundsEnabled = true;
+    let clickAudioContext = null;
+    let lastXpSoundTime = 0;
+    async function playXpSound() {
+      if (!soundsEnabled) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const time = performance.now();
+      if (time - lastXpSoundTime < 70) return;
+      lastXpSoundTime = time;
+      try {
+        if (!clickAudioContext) clickAudioContext = new AudioCtx();
+        if (clickAudioContext.state === "suspended") await clickAudioContext.resume();
+        const ctx = clickAudioContext;
+        const start = ctx.currentTime;
+        [620, 790, 1050].forEach((frequency, index) => {
+          const noteStart = start + index * .055;
+          const gain = ctx.createGain();
+          const oscillator = ctx.createOscillator();
+          gain.gain.setValueAtTime(.0001, noteStart);
+          gain.gain.exponentialRampToValueAtTime(.035, noteStart + .008);
+          gain.gain.exponentialRampToValueAtTime(.0001, noteStart + .105);
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, noteStart);
+          oscillator.connect(gain);
+          gain.connect(ctx.destination);
+          oscillator.start(noteStart);
+          oscillator.stop(noteStart + .11);
+        });
+      } catch (error) {
+        console.warn("Unable to play the interface XP sound.", error);
+      }
+    }
+
+    function updateSoundButton() {
+      const button = document.getElementById("soundToggle");
+      button.textContent = soundsEnabled ? "🔊" : "🔇";
+      button.setAttribute("aria-pressed", String(!soundsEnabled));
+      button.setAttribute("aria-label", soundsEnabled ? "Mute website sounds" : "Unmute website sounds");
+    }
+    document.getElementById("soundToggle").addEventListener("click", () => {
+      soundsEnabled = !soundsEnabled;
+      updateSoundButton();
+      if (soundsEnabled) playXpSound();
+    });
+    document.addEventListener("click", e => {
+      if (e.target.closest("#soundToggle")) return;
+      if (e.target.closest("button, a, summary")) playXpSound();
+    }, true);
+
+    function toggleMobileNav() {
+      document.getElementById("nav").classList.toggle("open");
+    }
+    function page(id) {
+      if (!document.getElementById(id)) return;
+      document.querySelectorAll(".page").forEach(section => section.classList.toggle("active", section.id === id));
+      document.querySelectorAll("[data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === id));
+      document.getElementById("nav").classList.remove("open");
+      history.replaceState(null, "", "#" + id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+    async function copy(value, label) {
+      try {
+        await navigator.clipboard.writeText(value);
+        showToast(label + " copied!");
+      } catch (e) {
+        showToast(value);
+      }
+    }
+    function copyIP() { copy(CONFIG.javaIP, "Server IP"); }
+    function copyLobby() { copy(CONFIG.minehutCommand, "Minehut command"); }
+    function openDiscord() {
+      window.open(CONFIG.discordURL, "_blank", "noopener,noreferrer");
+    }
+
+    async function refreshDiscordStats() {
+      const status = document.getElementById("discordStatsStatus");
+      try {
+        const response = await fetch(
+          `https://discord.com/api/v10/invites/${encodeURIComponent(CONFIG.discordInviteCode)}?with_counts=true`,
+          { headers: { Accept: "application/json" }, cache: "no-store" }
+        );
+        if (!response.ok) throw new Error(`Discord invite stats returned HTTP ${response.status}`);
+        const invite = await response.json();
+        if (!Number.isFinite(invite.approximate_member_count) ||
+            !Number.isFinite(invite.approximate_presence_count)) {
+          throw new Error("Discord invite response did not include approximate counts");
+        }
+        document.getElementById("discordMemberCount").textContent =
+          invite.approximate_member_count.toLocaleString();
+        document.getElementById("discordOnlineCount").textContent =
+          invite.approximate_presence_count.toLocaleString();
+        const boosts = invite.guild?.premium_subscription_count;
+        document.getElementById("discordBoostCount").textContent =
+          Number.isFinite(boosts) ? boosts.toLocaleString() : "—";
+        status.textContent = "CONNECTED";
+        status.classList.remove("error");
+        status.classList.add("live");
+      } catch (error) {
+        status.textContent = "STATS UNAVAILABLE";
+        status.classList.remove("live");
+        status.classList.add("error");
+        console.warn("Unable to load Discord server statistics.", error);
+      }
+    }
+
+    function setMinecraftHead(image, username) {
+      const skinName = username.replace(/^\./, "") || "MHF_Steve";
+      image.dataset.fallback = "false";
+      image.onerror = () => {
+        if (image.dataset.fallback !== "true") {
+          image.dataset.fallback = "true";
+          image.src = `https://minotar.net/helm/${encodeURIComponent(skinName)}/64.png`;
+          return;
+        }
+        image.removeAttribute("src");
+        image.classList.add("avatar-failed");
+      };
+      image.classList.remove("avatar-failed");
+      image.src = `https://mc-heads.net/avatar/${encodeURIComponent(skinName)}/64`;
+    }
+
+    let avatarPreviewTimer;
+    function openUsernameDialog() {
+      const savedName = localStorage.getItem("smg-minecraft-username") || "";
+      const input = document.getElementById("usernameInput");
+      document.getElementById("usernameDialog").hidden = false;
+      document.getElementById("usernameTitle").textContent = "Who's it for?";
+      input.value = savedName;
+      document.getElementById("usernameHint").textContent =
+        "Bedrock players keep the dot at the start of the name.";
+      document.getElementById("usernameHint").classList.remove("username-error");
+      document.getElementById("usernameRemove").classList.toggle("visible", Boolean(savedName));
+      setMinecraftHead(document.getElementById("usernameDialogHead"), savedName || "MHF_Steve");
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function closeUsernameDialog() {
+      document.getElementById("usernameDialog").hidden = true;
+    }
+
+    function previewProfile() {
+      const username = document.getElementById("usernameInput").value.trim();
+      clearTimeout(avatarPreviewTimer);
+      if (!/^(?:\.)?[A-Za-z0-9_]{3,16}$/.test(username)) return;
+      avatarPreviewTimer = setTimeout(() => {
+        setMinecraftHead(document.getElementById("usernameDialogHead"), username);
+      }, 250);
+      document.getElementById("usernameHint").textContent =
+        "Bedrock players keep the dot at the start of the name.";
+      document.getElementById("usernameHint").classList.remove("username-error");
+    }
+
+    function saveProfile() {
+      const input = document.getElementById("usernameInput");
+      const name = input.value.trim();
+      const hint = document.getElementById("usernameHint");
+      if (!/^(?:\.)?[A-Za-z0-9_]{3,16}$/.test(name)) {
+        hint.textContent = "Enter a valid Minecraft username (3–16 characters).";
+        hint.classList.add("username-error");
+        input.focus();
+        return;
+      }
+      localStorage.setItem("smg-minecraft-username", name);
+      applySavedProfile(name);
+      closeUsernameDialog();
+      showToast("Username saved.");
+    }
+
+    function removeProfile() {
+      localStorage.removeItem("smg-minecraft-username");
+      applySavedProfile("");
+      closeUsernameDialog();
+      showToast("Username removed.");
+    }
+
+    function applySavedProfile(name) {
+      const login = document.getElementById("profileLogin");
+      document.getElementById("profileName").textContent = name || "Log in with username";
+      login.classList.toggle("logged-in", Boolean(name));
+      setMinecraftHead(document.getElementById("profileHead"), name || "MHF_Steve");
+    }
+
+    document.getElementById("usernameInput").addEventListener("input", previewProfile);
+    document.getElementById("usernameInput").addEventListener("keydown", event => {
+      if (event.key === "Enter") saveProfile();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !document.getElementById("usernameDialog").hidden) {
+        closeUsernameDialog();
+      }
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    updateSoundButton();
+    applySavedProfile(localStorage.getItem("smg-minecraft-username") || "");
+    setMinecraftHead(document.getElementById("ownerAvatar"), "Skitxoe");
+    setMinecraftHead(document.getElementById("coOwnerAvatar"), "CrimsonHaloFox");
+    refreshDiscordStats();
+    setInterval(refreshDiscordStats, 5 * 60 * 1000);
+    const initialPage = location.hash.slice(1);
+    if (initialPage && document.getElementById(initialPage)) page(initialPage);
+  </script>
+</body>
+</html>
