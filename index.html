@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090b">
   <meta name="description" content="SpearMaceGen — classic generator mining and spear-and-mace PvP on Minehut.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <title>SpearMaceGen | Minehut Gen PvP</title>
+  <title>SpearMaceGen</title>
   <style>
     :root {
       --bg: #09090b;
@@ -354,6 +354,12 @@
       font-weight: 900;
     }
     .copy:hover { border-color: rgba(255,0,0,.55); }
+    .copy.copied {
+      border-color: rgba(98,198,139,.55);
+      background: rgba(98,198,139,.12);
+      color: #8de0ad;
+    }
+    .copy:disabled { cursor: default; }
 
     .side-nav { display: grid; gap: 3px; }
     .side-nav button {
@@ -640,6 +646,11 @@
       filter: drop-shadow(0 12px 20px rgba(0,0,0,.4));
     }
     .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .management-head { margin-top: 34px; padding-top: 25px; border-top: 1px solid var(--line); }
+    .management-grid .team-card { min-height: 150px; }
+    .management-grid .manager-card { --team-color: #ff3434; }
+    .management-grid .staff-manager-card { --team-color: #a6a6b0; }
+    .management-grid .media-manager-card { --team-color: #a6a6b0; }
     .team-card {
       --team-color: var(--accent);
       min-height: 174px;
@@ -900,7 +911,7 @@
         <button data-page="faq" onclick="page('faq')">FAQ</button>
         <button data-page="rules" onclick="page('rules')">Rules</button>
         <button data-page="team" onclick="page('team')">Team</button>
-        <button data-page="store" onclick="page('store')">Store</button>
+        <button data-page="store" onclick="window.location.href='https://spearmacegen.tebex.io'">Store ↗</button>
       </nav>
       <div class="actions">
         <button class="pill" onclick="copyIP()"><span class="status-dot"></span> spearmacegen.minehut.gg</button>
@@ -930,11 +941,11 @@
         <div class="status-line"><span class="status-dot"></span>Available on Minehut</div>
         <div class="ip-row">
           <div><small>JAVA SERVER ADDRESS</small><strong>spearmacegen.minehut.gg</strong></div>
-          <button class="copy" onclick="copyIP()">Copy</button>
+          <button class="copy" type="button" onclick="copyIP(this)">Copy</button>
         </div>
         <div class="ip-row">
           <div><small>MINEHUT COMMAND</small><strong>/join spearmacegen</strong></div>
-          <button class="copy" onclick="copyLobby()">Copy</button>
+          <button class="copy" type="button" onclick="copyLobby(this)">Copy</button>
         </div>
       </div>
       <div class="panel side-panel">
@@ -946,7 +957,7 @@
           <div class="side-label">COMMUNITY</div>
           <button data-page="team" onclick="page('team')"><span class="side-icon">◈</span>Ownership team</button>
           <button data-page="discord" onclick="page('discord')"><span class="side-icon">◈</span>Discord</button>
-          <button data-page="store" onclick="page('store')"><span class="side-icon">◇</span>Store</button>
+          <button data-page="store" onclick="window.location.href='https://spearmacegen.tebex.io'"><span class="side-icon">◇</span>Store ↗</button>
         </div>
       </div>
     </aside>
@@ -1006,7 +1017,7 @@
           <details><summary>How does Gen gameplay work?</summary><p>Mine generators to collect resources, then use your progress to build gear and prepare for PvP.</p></details>
           <details><summary>What is the main PvP style?</summary><p>Spear and mace combat is the main PvP focus of the server.</p></details>
           <details><summary>Where can I find updates?</summary><p>Join the official Discord for announcements and community updates.</p></details>
-          <details><summary>Where is the store?</summary><p>The store page will link to official store items when they are ready.</p></details>
+          <details><summary>Where is the store?</summary><p>Visit the official SpearMaceGen store at <a href="https://spearmacegen.tebex.io">spearmacegen.tebex.io</a>.</p></details>
         </div>
       </section>
 
@@ -1073,6 +1084,22 @@
             <div><small>CO-OWNER</small><h3>CrimsonHaloFox</h3><p>Helping lead the server and its community.</p><a class="team-discord" href="https://discord.com/users/1487578278070976556" target="_blank" rel="noopener noreferrer">Discord profile ↗</a></div>
           </article>
         </div>
+
+        <div class="page-head management-head"><div class="kicker">SERVER OPERATIONS</div><h2>MANAGEMENT TEAM</h2><p>The people helping coordinate staff, media, and day-to-day server operations.</p></div>
+        <div class="team-grid management-grid">
+          <article class="team-card manager-card">
+            <div class="team-avatar"><img alt="Bobisthebestname Minecraft head" src="https://mc-heads.net/avatar/Bobisthebestname/64"></div>
+            <div><small>MANAGER</small><h3>Bobisthebestname</h3><p>Overseeing server management and operations.</p><a class="team-discord" href="https://discord.com/users/938656715359006761" target="_blank" rel="noopener noreferrer">Discord profile ↗</a></div>
+          </article>
+          <article class="team-card staff-manager-card">
+            <div class="team-avatar" aria-hidden="true">N/A</div>
+            <div><small>STAFF MANAGER</small><h3>N/A</h3><p>Position currently unassigned.</p></div>
+          </article>
+          <article class="team-card media-manager-card">
+            <div class="team-avatar" aria-hidden="true">N/A</div>
+            <div><small>MEDIA MANAGER</small><h3>N/A</h3><p>Position currently unassigned.</p></div>
+          </article>
+        </div>
       </section>
 
       <section class="page" id="discord">
@@ -1095,8 +1122,8 @@
       </section>
 
       <section class="page" id="store">
-        <div class="page-head"><div class="kicker">OFFICIAL STORE</div><h2>SERVER STORE</h2><p>Official ranks, perks, and store items will appear here.</p></div>
-        <div class="center-panel"><div class="center-icon">◇</div><h3>STORE COMING SOON</h3><p>The official SpearMaceGen store will be linked here when it is ready.</p><button class="secondary" onclick="openDiscord()">GET STORE UPDATES ↗</button></div>
+        <div class="page-head"><div class="kicker">OFFICIAL STORE</div><h2>SERVER STORE</h2><p>Browse official SpearMaceGen ranks, perks, and items.</p></div>
+        <div class="center-panel"><div class="center-icon">◇</div><h3>VISIT THE OFFICIAL STORE</h3><p>Shop directly through our official Tebex store.</p><button class="primary" onclick="window.location.href='https://spearmacegen.tebex.io'">OPEN STORE ↗</button></div>
       </section>
     </main>
   </div>
@@ -1202,16 +1229,47 @@
       toast.classList.add("show");
       setTimeout(() => toast.classList.remove("show"), 2200);
     }
-    async function copy(value, label) {
+    const copyButtonTimers = new WeakMap();
+
+    async function copy(value, label, button = null) {
       try {
-        await navigator.clipboard.writeText(value);
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const fallback = document.createElement("textarea");
+          fallback.value = value;
+          fallback.setAttribute("readonly", "");
+          fallback.style.position = "fixed";
+          fallback.style.opacity = "0";
+          document.body.appendChild(fallback);
+          fallback.select();
+          const copied = document.execCommand("copy");
+          fallback.remove();
+          if (!copied) throw new Error("Clipboard copy was not available");
+        }
+
         showToast(label + " copied!");
-      } catch (e) {
-        showToast(value);
+
+        if (button) {
+          const previousTimer = copyButtonTimers.get(button);
+          if (previousTimer) clearTimeout(previousTimer);
+          button.textContent = "✓ Copied";
+          button.classList.add("copied");
+          button.setAttribute("aria-label", label + " copied");
+          copyButtonTimers.set(button, setTimeout(() => {
+            button.textContent = "Copy";
+            button.classList.remove("copied");
+            button.setAttribute("aria-label", "Copy " + label);
+            copyButtonTimers.delete(button);
+          }, 1600));
+        }
+      } catch (error) {
+        showToast("Couldn't copy — please try again.");
+        console.warn("Clipboard copy failed.", error);
       }
     }
-    function copyIP() { copy(CONFIG.javaIP, "Server IP"); }
-    function copyLobby() { copy(CONFIG.minehutCommand, "Minehut command"); }
+    function copyIP(button) { copy(CONFIG.javaIP, "Server IP", button); }
+    function copyLobby(button) { copy(CONFIG.minehutCommand, "Minehut command", button); }
     function openDiscord() {
       window.open(CONFIG.discordURL, "_blank", "noopener,noreferrer");
     }
