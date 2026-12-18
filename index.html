@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
-  <meta name="description" content="SpearMaceGen — classic generator mining and spear-and-mace PvP on Minehut.">
+  <meta name="description" content="The official SpearMaceGen website. Join the community, view server information, and get support.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <title>SpearMaceGen</title>
   <style>
@@ -276,27 +276,22 @@
     .username-remove.visible { display: block; }
     .mobile-menu { display: none; }
 
-    .ticker {
-      height: 34px;
-      overflow: hidden;
+    .support-strip {
+      min-height: 36px;
       display: flex;
       align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 16px;
       border-bottom: 1px solid var(--line);
       background: #0d0d10;
-      color: #85858d;
-      font-size: 10px;
-      white-space: nowrap;
+      color: #a6a6ae;
+      font-size: 9px;
+      text-align: center;
     }
-    .ticker-track {
-      min-width: max-content;
-      display: flex;
-      gap: 44px;
-      padding-left: 100%;
-      animation: ticker 38s linear infinite;
-    }
-    .ticker-track b { color: #d9d9dd; }
-    .ticker-track i { color: var(--accent); font-style: normal; }
-    @keyframes ticker { to { transform: translateX(-100%); } }
+    .support-strip strong { color: #f1f1f3; }
+    .support-strip a { color: #ff6969; font-weight: 900; text-decoration: none; }
+    .support-strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
     .shell {
       max-width: 1380px;
@@ -790,6 +785,31 @@
     .discord-join small { margin-top: 4px; color: rgba(255,255,255,.82); font-size: 9px; }
     .discord-join > span { font-size: 19px; }
     .discord-card-note { position: relative; z-index: 1; margin: 11px 0 0; color: #777780; font-size: 8px; }
+    .support-panel {
+      max-width: 860px;
+      display: flex;
+      align-items: flex-start;
+      gap: 17px;
+      margin: 18px auto 0;
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+    }
+    .support-panel-icon {
+      width: 42px; height: 42px; flex: 0 0 42px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(255,0,0,.25); border-radius: 11px;
+      background: rgba(255,0,0,.08); color: #ff5555; font-size: 19px;
+    }
+    .support-panel-copy { min-width: 0; }
+    .support-panel-copy h3 { margin: 5px 0 7px; font-size: 20px; letter-spacing: -.5px; }
+    .support-panel-copy p { max-width: 620px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.8; }
+    .support-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 14px; }
+    .support-ticket { display: inline-flex; align-items: center; min-height: 37px; padding: 0 13px; border-radius: 8px; color: white; font-size: 9px; font-weight: 950; text-decoration: none; }
+    .support-email { color: #f2f2f4; font-size: 10px; font-weight: 800; text-decoration: none; }
+    .support-email:hover { color: #ff6969; }
+    .support-priority { display: block; margin-top: 10px; color: #85858d; font-size: 8px; }
 
     footer {
       border-top: 1px solid var(--line);
@@ -797,6 +817,8 @@
       color: #777780;
       font-size: 9px;
     }
+    .footer-links a { color: #9999a2; text-decoration: none; font-weight: 800; }
+    .footer-links a:hover { color: #fff; }
     .footer-in {
       max-width: 1332px;
       margin: auto;
@@ -853,7 +875,7 @@
       .actions { margin-left: auto; }
       .icon-button { width: 36px; height: 36px; }
       .mobile-menu { width: 36px; height: 36px; display: grid; place-items: center; }
-      .ticker { height: 30px; }
+      .support-strip { min-height: 34px; flex-wrap: wrap; gap: 4px 6px; padding: 7px 10px; font-size: 8px; }
       .shell { display: block; padding: 12px 12px 45px; }
       .sidebar { position: static; margin-bottom: 12px; }
       .sidebar .side-panel { display: none; }
@@ -925,13 +947,12 @@
     </div>
   </header>
 
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>✦ <b>SPEARMACEGEN</b> <i>—</i> CLASSIC GEN MINING</span>
-      <span>⚔ <b>SPEAR + MACE PVP</b> <i>—</i> MAKE YOUR MARK</span>
-      <span>⛏ <b>MINE. GEAR UP. FIGHT.</b> <i>—</i> JOIN ON MINEHUT</span>
-      <span>◈ <b>COMMUNITY & UPDATES</b> <i>—</i> JOIN THE DISCORD</span>
-    </div>
+  <div class="support-strip">
+    <span>Need help?</span>
+    <strong>Discord tickets are answered faster.</strong>
+    <a href="https://discord.gg/cmbWqqvz7h" target="_blank" rel="noopener noreferrer">Open a ticket in Discord ↗</a>
+    <span>·</span>
+    <a href="mailto:spearmacegen@gmail.com">Email support</a>
   </div>
 
   <div class="shell">
@@ -966,7 +987,7 @@
       <section class="page active" id="home">
         <div class="hero">
           <div class="hero-copy">
-            <div class="eyebrow">MINEHUT GEN PVP SERVER</div>
+            <div class="eyebrow">THE OFFICIAL SPEARMACEGEN WEBSITE</div>
             <h1>THE GRIND.<br>THE <span>FIGHT.</span></h1>
             <p>Mine generators, build your gear, and step into PvP built around spears and maces.</p>
             <div class="buttons">
@@ -1119,6 +1140,20 @@
           <button class="discord-join" type="button" onclick="openDiscord()"><span><b>JOIN THE COMMUNITY</b><small>Chat, get updates, and start your story.</small></span><span>↗</span></button>
           <p class="discord-card-note">Approximate live counts provided by Discord · Invite: cmbWqqvz7h</p>
         </section>
+
+        <section class="support-panel" aria-labelledby="supportTitle">
+          <div class="support-panel-icon">✉</div>
+          <div class="support-panel-copy">
+            <div class="kicker">NEED A HAND?</div>
+            <h3 id="supportTitle">We're here to help.</h3>
+            <p>For the quickest response, open a support ticket in our Discord server. If you can't access Discord, you can email us instead.</p>
+            <div class="support-actions">
+              <a class="primary support-ticket" href="https://discord.gg/cmbWqqvz7h" target="_blank" rel="noopener noreferrer">OPEN A DISCORD TICKET ↗</a>
+              <a class="support-email" href="mailto:spearmacegen@gmail.com">spearmacegen@gmail.com</a>
+            </div>
+            <small class="support-priority">Discord tickets are usually answered faster than email.</small>
+          </div>
+        </section>
       </section>
 
       <section class="page" id="store">
@@ -1131,7 +1166,7 @@
   <footer>
     <div class="footer-in">
       <span>© <span id="year"></span> SPEARMACEGEN · NOT AN OFFICIAL MINECRAFT PRODUCT</span>
-      <div class="footer-links"><button onclick="page('about')">About</button><button onclick="page('faq')">FAQ</button><button onclick="page('rules')">Rules</button><button onclick="page('team')">Team</button><button onclick="page('discord')">Discord</button></div>
+      <div class="footer-links"><button onclick="page('about')">About</button><button onclick="page('faq')">FAQ</button><button onclick="page('rules')">Rules</button><button onclick="page('team')">Team</button><button onclick="page('discord')">Discord</button><a href="mailto:spearmacegen@gmail.com">Support email</a></div>
     </div>
   </footer>
 
